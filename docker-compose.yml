@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: fastapi_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: fastapi_labs
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/data/pgdata
+
+  web:
+    build: .
+    container_name: fastapi_web_app
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@db:5432/fastapi_labs
+    volumes:
+      - .:/app  # Підмонтовуємо робочу папку з хоста в контейнер (Bind Volume)
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload  # Автоперезавантаження при зміні коду
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
