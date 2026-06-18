@@ -1,0 +1,34 @@
+# === Python Cache & Compiled Files ===
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# === Environments & Packages ===
+# Ігноруємо віртуальне оточення, яке створить Poetry
+.venv/
+venv/
+ENV/
+env/
+
+# === Project Configuration & Databases ===
+# Ігноруємо локальні файли конфігурації (там будуть паролі від БД та JWT секрети)
+.env
+.env.local
+
+# Локальна база даних (якщо будеш тестувати sqlite або зберігати дампи)
+*.db
+*.sqlite3
+
+# === OS & IDE Files ===
+# Сміття від Windows та IDE
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
