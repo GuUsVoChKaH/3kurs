@@ -6,25 +6,19 @@ ENV PYTHONUNBUFFERED=1 \
     POETRY_HOME="/opt/poetry" \
     POETRY_VIRTUALENVS_CREATE=false
 
-# Додаємо Poetry в PATH
 ENV PATH="$POETRY_HOME/bin:$PATH"
 
-# Встановлюємо curl для скачування інсталятора Poetry
-RUN apt-get update && apt-get install --no-install-recommends -y curl \
+RUN apt-get update && apt-get install --no-install-recommends -y curl build-essential libpq-dev \
     && curl -sSL https://install.python-poetry.org | python3 - \
     && apt-get purge -y --auto-remove curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Копіюємо файли залежностей
 COPY pyproject.toml poetry.lock* ./
 
-# Встановлюємо залежності без створення віртуального оточення всередині контейнера
 RUN poetry install --no-interaction --no-ansi --no-root
 
-# Копіюємо весь код проекту
 COPY . .
 
-# Запуск пакета як модуля Python. Це повністю усуває конфлікти відносних шляхів
 CMD ["python", "-m", "app.entrypoint"]
