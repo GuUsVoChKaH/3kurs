@@ -12,7 +12,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/data/pgdata
+      - postgres_data:/var/lib/postgresql/data  # Виправлено дефолтний шлях збереження даних Postgres
 
   web:
     build: .
@@ -22,9 +22,12 @@ services:
       - "8000:8000"
     environment:
       - DATABASE_URL=postgresql://postgres:mysecretpassword@db:5432/fastapi_labs
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - APP_RELOAD=true  # Передаємо прапор hot-reload у наш entrypoint.py через змінні оточення
     volumes:
-      - .:/app  # Підмонтовуємо робочу папку з хоста в контейнер (Bind Volume)
-    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload  # Автоперезавантаження при зміні коду
+      - .:/app  # Монтуємо корінь проекту (де тепер лежить папка app/) всередину контейнера
+    # Рядок command видалено! Тепер compose автоматично запустить `python app/entrypoint.py` з Dockerfile
     depends_on:
       - db
 

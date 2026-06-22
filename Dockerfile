@@ -26,5 +26,5 @@ RUN poetry install --no-interaction --no-ansi --no-root
 # Копіюємо весь код проекту
 COPY . .
 
-# Команда запуску за дефолтом (для прод-середовища)
-CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Запуск пакета як модуля Python. Це повністю усуває конфлікти відносних шляхів
+CMD ["python", "-m", "app.entrypoint"]
