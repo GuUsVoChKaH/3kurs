@@ -9,6 +9,7 @@ ENV PYTHONUNBUFFERED=1 \
 ENV PATH="$POETRY_HOME/bin:$PATH"
 
 RUN apt-get update && apt-get install --no-install-recommends -y curl build-essential libpq-dev \
+    libffi-dev python3-dev \
     && curl -sSL https://install.python-poetry.org | python3 - \
     && apt-get purge -y --auto-remove curl \
     && rm -rf /var/lib/apt/lists/*

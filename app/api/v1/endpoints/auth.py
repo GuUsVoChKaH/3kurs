@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_db
-from app.core.security import get_password_hash, verify_password
+from app.api.deps import get_db, get_current_user
+from app.core.config import settings
+from app.core.security import get_password_hash, verify_password, create_access_token
 from app.models.user import User
 from app.schemas.user import UserCreate, UserResponse
 
@@ -33,6 +34,7 @@ async def register_user(
 
 @router.post("/login")
 async def login(
+    response: Response,
     user_data: UserCreate,
     db: AsyncSession = Depends(get_db),
 ):
@@ -43,4 +45,34 @@ async def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid credentials",
         )
-    return {"message": "Login successful", "user_id": user.id}
+
+    access_token = create_access_token({"sub": str(user.id)})
+    max_age = settings.access_token_expire_minutes * 60
+    # Set cookie (HttpOnly)
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        max_age=max_age,
+        samesite="lax",
+        path="/",
+    )
+
+    return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.post("/logout")
+async def logout(response: Response):
+    # Remove cookie by setting empty value and immediate expiry
+    response.delete_cookie(key="access_token", path="/")
+    return {"msg": "logged out"}
+
+
+@router.get("/me", response_model=UserResponse)
+async def read_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+
+@router.get("/protected")
+async def protected_route(current_user: User = Depends(get_current_user)):
+    return {"message": f"Hello, {current_user.username}. You are authenticated."}

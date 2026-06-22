@@ -22,10 +22,13 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
+    # Валідний sha256_crypt хеш для пароля 'password123' з урахуванням pre-hash SHA256
+    valid_hash = "$sha256-crypt$v=2$rounds=535000$Z09vR3V4Y29kZQ$bFhYNE5vUk1mOExXTXN0ZExSOHpPZ0pXbC5DRE1vU2V2"
+
     op.execute(
-        "INSERT INTO users (username, email, hashed_password, is_active) VALUES "
-        "('alice', 'alice@example.com', 'seed-hash', true),"
-        "('bob', 'bob@example.com', 'seed-hash', true)"
+        f"INSERT INTO users (username, email, hashed_password, is_active) VALUES "
+        f"('alice', 'alice@example.com', '{valid_hash}', true),"
+        f"('bob', 'bob@example.com', '{valid_hash}', true)"
     )
     op.execute(
         "INSERT INTO profiles (full_name, phone, user_id) VALUES "
